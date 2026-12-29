@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Home</title>
+<meta name="theme-color" content="#0d2433">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;500;600;700&display=swap">
+<style>
+#frame{overflow:hidden}
+/* Ground follows the sky. Conifer = Adam, lupin = Sarah, dogwood = both, campfire = camping. */
+:root{--ink:#fbf6ec;--soft:#c9d2dc;--a:#93cf9b;--s:#cfa2f2;--b:#f6ead2;--fire:#f3a157;--dark:#22160f;--g:#0b1622}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;color:var(--ink);background:var(--g);transition:background 1.2s;font:17px/1.4 "National Park","Avenir Next",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}h2{font-size:1.35em;line-height:1.1;font-weight:700}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#hub{position:relative;background:var(--g);transition:background 1.2s;overflow:hidden}
+.wall #hub{width:1080px;min-height:1920px;font-size:28px;transform-origin:0 0;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="frame"><main id="hub">
+<div id="isle"><div class="pics" id="pics"></div><canvas id="c" aria-hidden="true"></canvas><button id="open" aria-label="Show the island full screen"></button><p class="tx"><b id="rt"></b><span id="rs"></span></p><p class="ft" id="doing"></p><button id="shut">Back</button></div>
+
+<style>
+.head,.under,.plan,.camp{position:relative;z-index:3;transition:opacity .5s}.head,.under{pointer-events:none;text-shadow:0 0 5px #0b1018b0,0 1px 16px #0b1018a0}.under button{pointer-events:auto}
+.head{padding:18px 20px 4px;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:end}
+#time{font-size:64px;line-height:.85;font-weight:700;letter-spacing:-.02em;grid-row:span 2}
+#date{line-height:1.15}#temp{font-weight:600;line-height:1.25}
+#say{grid-column:1/-1;font-size:1.3em;line-height:1.2;font-weight:600;margin-top:16px;min-height:2.4em;text-wrap:balance}
+.wall .head{padding:46px 56px 0;column-gap:34px}.wall #time{font-size:176px}.wall #date{font-size:1.25em}.wall #temp{font-size:1.25em}
+.wall #say{font-size:1.32em;margin-top:26px;min-height:1.2em;text-wrap:wrap}
+</style>
+<header class="head"><h1 id="time">00:00</h1><p id="date"></p><p id="temp"></p><p id="say" aria-live="polite"></p></header>
+
+<style>
+#dial{position:relative;z-index:2;width:min(100% - 16px,520px);aspect-ratio:1;margin:auto;pointer-events:none;transition:opacity .5s}
+.wall #dial{width:1000px;margin:30px auto 0}
+#isle{position:absolute;inset:0 0 auto;height:var(--sh,100%);z-index:0;background:#26313f}
+#isle::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0b1220a6,#0b122000 27%,#0b162200 62%,var(--g));transition:opacity .6s}
+.free #isle::after{opacity:.35}
+#ring{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;pointer-events:auto}
+#isle canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity 1.2s}#isle.live canvas{opacity:1}
+#open{position:absolute;inset:0;width:100%;pointer-events:none}
+.free{overflow:hidden}.free #isle canvas{touch-action:none}.free .head,.free #dial,.free .under,.free .plan,.free .camp{opacity:0;pointer-events:none}.free #ring,.free .under button{pointer-events:none}
+.tx,.ft,#shut{opacity:0;pointer-events:none;transition:opacity .5s;z-index:4}.free .tx,.free .ft,.free #shut{opacity:1}.free #shut{pointer-events:auto}.free #open{display:none}
+.pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;transition:opacity 1.1s}.pics img.on{opacity:1}
+.under{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px 18px}
+.key{display:flex;gap:14px;font-size:.9em;}.key span{display:flex;align-items:center;gap:6px}.key i{width:18px;height:3px;border-radius:2px;background:var(--c)}.key i.dot{background:repeating-linear-gradient(90deg,var(--c) 0 3px,transparent 3px 6px)}
+#place{font-weight:600;padding:0 14px;border-radius:22px;background:#0d1420a6}
+.wall .under{padding:0 56px 0;margin-top:-52px}.wall .key{gap:18px}.wall .key i{width:26px;height:7px}.wall #place{padding:10px 26px;border-radius:40px}
+</style>
+<div id="dial"><canvas id="ring" tabindex="0" role="slider" aria-label="Weather dial. Hours from now" aria-valuemin="0" aria-valuemax="23" aria-valuenow="0"></canvas>
+</div>
+<div class="under"><div class="key"><span><i style="--c:#8cc8ff"></i>Rain</span><span><i style="--c:#ff9a6b"></i>Warmth</span><span><i class="dot" style="--c:#86e0c8"></i>Wind</span></div><button id="place">Bristol</button></div>
+
+<style>
+.plan{display:grid;gap:26px;padding:10px 20px 30px;text-shadow:0 0 5px #0b1018b0,0 1px 14px #0b1018a0;}
+.plan ul{margin-top:8px}.ev{display:grid;grid-template-columns:3.3em 1fr auto;gap:.5em;padding:.42em 0;align-items:baseline}
+.ev b{font-weight:600}.ev.past{opacity:.45}.who{display:inline-flex;align-items:center;gap:.4em;font-size:.9em;color:var(--soft)}
+.who::before{content:"";width:.75em;height:.75em;border-radius:50%;background:var(--c)}
+.day+.day{margin-top:22px}
+.wk{display:grid;grid-template-columns:3.5em 1fr auto;gap:.5em;align-items:baseline;padding:.42em 0}.wk b{font-weight:600}
+.wk span:last-child{color:var(--soft);font-size:.9em;text-align:right}.none,.wk .none{color:var(--soft)}.plan .none{margin-top:8px}.wk .none{opacity:.75}.ev small{display:block;color:var(--soft);font-size:.85em}.ev.busy{opacity:.7}[hidden]{display:none!important}
+.foot{position:relative;z-index:3;padding:22px 20px 34px;font-size:.88em;color:var(--soft);display:grid;gap:12px}.foot a{color:var(--ink);display:inline-block;padding:10px 14px 10px 0}.foot button{color:var(--ink);text-decoration:underline}.foot p:empty{display:none}.free .foot{visibility:hidden}.wall .foot,.wall #soon,.wall #tip{display:none}.wall .plan{padding-bottom:40px}
+.wall .plan{grid-template-columns:1fr 1.13fr;gap:32px;padding:20px 56px 30px;flex:1;align-content:end}.wall .day+.day,.wall #week li:nth-child(n+4){display:none}.wall .day+.day{margin-top:22px}.wall .ev{gap:.35em;padding:.26em 0}
+.wall .plan ul{margin-top:8px}.wall .wk{padding:.26em 0}
+</style>
+<section class="plan"><div id="days"></div><div id="soon" hidden><h2>Coming up</h2><ul id="sl"></ul></div><div><h2>Dinners this week</h2><ul id="week"></ul><p id="tip" class="none">Add “Dinner: pasta bake” to your shared calendar and it shows up here.</p></div></section>
+
+<style>
+.camp{background:var(--fire);color:var(--dark);padding:24px 20px 28px;display:grid;gap:20px}
+.camp h2{font-size:1.7em}.camp .why{margin-top:8px;font-weight:500}.sky2{display:flex;gap:14px;margin-top:14px}.sky2 div{font-weight:600;text-align:center}.sky2 canvas{width:92px;height:92px;display:block}
+.wall .camp{padding:26px 56px 28px}.wall .main{display:flex;gap:36px;align-items:center;justify-content:space-between}.wall .sky2{margin:0;gap:20px;flex:none}.wall .sky2 canvas{width:124px;height:124px}.wall .camp h2{font-size:1.5em}
+</style>
+<section class="camp" id="camp" hidden><div class="main"><div><h2 id="ch"></h2><p class="why" id="cw"></p></div></div></section>
+
+<style>
+.tx{position:absolute;inset:0 0 auto;padding:28px 22px;pointer-events:none;text-shadow:0 0 5px #0b1018cc,0 1px 20px #0b1018}
+.tx b{display:block;font-size:84px;line-height:.9;letter-spacing:-.02em}.tx span{display:block;font-size:1.25em;font-weight:600;margin-top:10px}
+.ft{position:absolute;inset:auto 0 0;padding:26px 130px 34px 22px;pointer-events:none;font-weight:600;font-size:1.1em;text-shadow:0 0 5px #0b1018,0 1px 16px #0b1018}
+#shut{position:absolute;right:22px;bottom:26px;padding:0 20px;border-radius:24px;background:#0d101acc;font-weight:600}
+.wall .tx{padding:64px 56px}.wall .tx b{font-size:240px}.wall .tx span{font-size:1.7em}.wall .ft{padding:0 300px 70px 56px;font-size:1.4em}.wall #shut{right:56px;bottom:60px;padding:16px 40px;border-radius:50px}
+</style>
+<footer class="foot"><p id="stat"></p><p><a href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Add an event</a> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></p><p>The island is a sample until your Garmin sleep is connected.</p><form method="post" action="/logout"><button>Sign out</button></form></footer>
+</main></div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" defer></script>
+<script src="/island.js?v=67115f7d5a" defer></script>
+<script src="/app.js?v=67115f7d5a" defer></script>
+</body></html>
