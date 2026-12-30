@@ -25,3 +25,8 @@ new_sqlite_classes = ["Home"]
 # Checks every five minutes for new Garmin data and reminders that are due.
 [triggers]
 crons = ["*/5 * * * *"]
+
+# A safety check: if any of these has gone missing from Cloudflare, an update stops and the working app stays up.
+# These are only the names. The values live in Cloudflare and never in this file.
+[secrets]
+required = ["PASS_ME", "PASS_PARTNER", "CAL_SHARED", "GARMIN_KEY_ME"]
